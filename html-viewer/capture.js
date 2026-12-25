@@ -55,6 +55,15 @@ async function main() {
     const stage = page.locator('#stage');
     if ((await stage.count()) !== 1) throw new Error('Trang phải có đúng một #stage');
 
+    // ẩn mọi thứ nằm ngoài #stage (thanh gợi ý, đồng hồ...) để không đè vào ảnh
+    await stage.evaluate((el) => {
+      for (let n = el; n && n !== document.body; n = n.parentElement) {
+        for (const sib of n.parentElement.children) {
+          if (sib !== n) sib.style.setProperty('visibility', 'hidden', 'important');
+        }
+      }
+    });
+
     for (const t of times) {
       await page.evaluate(async (sec) => {
         await window.renderAt(sec);
